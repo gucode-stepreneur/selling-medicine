@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ร้านยา ABC - POC Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo::before {
+            content: "⚕️";
+            margin-right: 10px;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+            cursor: pointer;
+        }
+        
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        /* Main Content */
+        main {
+            margin-top: 80px;
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(76, 175, 80, 0.9), rgba(69, 160, 73, 0.9)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%23f0f8ff" width="1200" height="600"/><circle fill="%23e8f5e8" cx="200" cy="150" r="80"/><circle fill="%23e8f5e8" cx="800" cy="250" r="100"/><circle fill="%23e8f5e8" cx="1000" cy="400" r="60"/></svg>');
+            color: white;
+            text-align: center;
+            padding: 5rem 0;
+        }
+        
+        .hero h1 {
+            font-size: 3em;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero p {
+            font-size: 1.3em;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1.1em;
+            border-radius: 8px;
+        }
+        
+        .btn-shop {
+            background: #FF9800;
+            color: white;
+            border: none;
+        }
+        
+        /* Content Sections */
+        .content {
+            display: none;
+            padding: 2rem 0;
+        }
+        
+        .content.active {
+            display: block;
+        }
+        
+        .landing.active {
+            display: block;
+        }
+        
+        .services {
+            padding: 4rem 0;
+            background: #f8f9fa;
+        }
+        
+        .services h2 {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #2c3e50;
+            font-size: 2.5em;
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .service-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .service-card .icon {
+            font-size: 3em;
+            margin-bottom: 1rem;
+        }
+        
+        /* Blog System */
+        .blog-container {
+            padding: 2rem 0;
+        }
+        
+        .admin-panel {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .admin-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .blog-post {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .blog-post:hover {
+            transform: translateY(-3px);
+        }
+        
+        .blog-post img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .blog-content {
+            padding: 1.5rem;
+        }
+        
+        .blog-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .category {
+            background: #4CAF50;
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8em;
+        }
+        
+        .comments {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .comment {
+            background: #f8f9fa;
+            padding: 0.8rem;
+            border-radius: 5px;
+            margin: 0.5rem 0;
+            position: relative;
+        }
+        
+        .comment-author {
+            font-weight: bold;
+            color: #4CAF50;
+            font-size: 0.9em;
+        }
+        
+        .delete-comment {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.7em;
+            cursor: pointer;
+        }
+        
+        /* Forms */
+        .form-group {
+            margin: 1rem 0;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #aaa;
+        }
+        
+        .close:hover {
+            color: #333;
+        }
+        
+        /* Status */
+        .status {
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #b8daff;
+        }
+        
+        /* User Profile */
+        .user-profile {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* Footer */
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2em;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">ร้านยา ABC</div>
+            <ul class="nav-links">
+                <li><a onclick="showSection('landing')">หน้าแรก</a></li>
+                <li><a onclick="showSection('blog')">บล็อก</a></li>
+                <li><a onclick="showSection('shop')">ซื้อยา</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <button class="btn btn-secondary" onclick="showLoginModal()">เข้าสู่ระบบ</button>
+                <button class="btn btn-primary" onclick="showRegisterModal()">สมัครสมาชิก</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Landing Page -->
+        <div id="landing" class="content active">
+            <section class="hero">
+                <div class="container">
+                    <h1>ร้านยา ABC</h1>
+                    <p>ยาคุณภาพ บริการมาตรฐาน ส่งถึงบ้านทุกวัน</p>
+                    <div class="cta-buttons">
+                        <button class="btn btn-shop btn-large" onclick="showSection('shop')">
+                            🛒 เข้าสู่ร้านค้า
+                        </button>
+                        <button class="btn btn-secondary btn-large" onclick="showSection('blog')">
+                            📖 อ่านบล็อก
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="services">
+                <div class="container">
+                    <h2>บริการของเรา</h2>
+                    <div class="services-grid">
+                        <div class="service-card">
+                            <div class="icon">💊</div>
+                            <h3>ยาคุณภาพ</h3>
+                            <p>ยาและผลิตภัณฑ์เสริมอาหารคุณภาพสูง ได้รับการรับรองจาก อย.</p>
+                        </div>
+                        <div class="service-card">
+                            <div class="icon">🚚</div>
+                            <h3>จัดส่งรวดเร็ว</h3>
+                            <p>ส่งถึงบ้านภายใน 24 ชั่วโมง พร้อมระบบติดตามพัสดุ</p>
+                        </div>
+                        <div class="service-card">
+                            <div class="icon">👨‍⚕️</div>
+                            <h3>คำปรึกษาฟรี</h3>
+                            <p>เภสัชกรให้คำปรึกษาการใช้ยาฟรี 24 ชั่วโมง</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Shopping Section -->
+        <div id="shop" class="content">
+            <div class="container">
+                <div class="status info">
+                    <h2>🛒 ระบบซื้อขายยา</h2>
+                    <p>นี่คือหน้าเว็บซื้อขายที่จะพัฒนาต่อ รองรับการสั่งซื้อยา การชำระเงิน และการจัดส่ง</p>
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-primary">สินค้ายอดนิยม</button>
+                        <button class="btn btn-secondary">ยาตามใบสั่งแพทย์</button>
+                        <button class="btn btn-secondary">อุปกรณ์การแพทย์</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blog System -->
+        <div id="blog" class="content">
+            <div class="container blog-container">
+                <h2>ระบบบล็อก - สุขภาพและยา</h2>
+                
+                <!-- Current User Info -->
+                <div id="userProfile" class="user-profile" style="display: none;">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div>
+                            <strong id="userName">User</strong>
+                            <div style="font-size: 0.9em; color: #666;" id="userRole">Member</div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="logout()" style="margin-left: auto;">ออกจากระบบ</button>
+                    </div>
+                </div>
+
+                <!-- Admin Panel -->
+                <div id="adminPanel" class="admin-panel" style="display: none;">
+                    <h3>🔧 แผงควบคุมผู้ดูแลระบบ</h3>
+                    <div class="admin-controls">
+                        <button class="btn btn-primary" onclick="showAddBlogModal()">เพิ่มบล็อก</button>
+                        <button class="btn btn-primary" onclick="showCategoryModal()">จัดการหมวดหมู่</button>
+                        <button class="btn btn-primary" onclick="showMemberModal()">จัดการสมาชิก</button>
+                        <button class="btn btn-primary" onclick="showAdminModal()">จัดการแอดมิน</button>
+                        <button class="btn btn-secondary" onclick="editSiteLogo()">แก้ไขโลโก้</button>
+                        <button class="btn btn-secondary" onclick="editFooter()">แก้ไข Footer</button>
+                    </div>
+                </div>
+
+                <!-- Blog Posts Grid -->
+                <div class="blog-grid" id="blogGrid">
+                    <!-- Blog posts will be dynamically generated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer id="siteFooter">
+        <div class="container">
+            <p>&copy; 2025 ร้านยา ABC - เว็บไซต์ขายยาออนไลน์ที่คุณวางใจได้</p>
+            <p>📞 Tel: 02-XXX-XXXX | 📧 Email: info@pharmacy-abc.com</p>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h3>เข้าสู่ระบบ</h3>
+            <form onsubmit="login(event)">
+                <div class="form-group">
+                    <label>อีเมล:</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>รหัสผ่าน:</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">เข้าสู่ระบบ</button>
+            </form>
+            <p style="margin-top: 1rem; text-align: center; font-size: 0.9em;">
+                Demo: ใช้ admin@test.com (Admin) หรือ user@test.com (Member)
+            </p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('registerModal')">&times;</span>
+            <h3>สมัครสมาชิก</h3>
+            <form onsubmit="register(event)">
+                <div class="form-group">
+                    <label>ชื่อ-นามสกุล:</label>
+                    <input type="text" id="regName" required>
+                </div>
+                <div class="form-group">
+                    <label>อีเมล:</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>รหัสผ่าน:</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">สมัครสมาชิก</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Blog Modal -->
+    <div id="addBlogModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addBlogModal')">&times;</span>
+            <h3>เพิ่มบล็อกใหม่</h3>
+            <form onsubmit="addBlog(event)">
+                <div class="form-group">
+                    <label>หัวข้อ:</label>
+                    <input type="text" id="blogTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>หมวดหมู่:</label>
+                    <select id="blogCategory" required>
+                        <option value="health">สุขภาพทั่วไป</option>
+                        <option value="medicine">ข้อมูลยา</option>
+                        <option value="nutrition">โภชนาการ</option>
+                        <option value="exercise">ออกกำลังกาย</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>เนื้อหา:</label>
+                    <textarea id="blogContent" rows="6" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">เผยแพร่บล็อก</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let blogPosts = [
+            {
+                id: 1,
+                title: "วิธีการรับประทานยาให้ถูกต้อง",
+                content: "การรับประทานยาในเวลาที่เหมาะสมและวิธีที่ถูกต้อง จะช่วยให้ยามีประสิทธิภาพสูงสุด...",
+                category: "medicine",
+                author: "เภสัชกร สมชาย",
+                date: "2025-08-28",
+                image: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><rect fill='%234CAF50' width='400' height='200'/><text x='200' y='110' text-anchor='middle' fill='white' font-size='24'>💊 ยา</text></svg>",
+                comments: [
+                    { id: 1, author: "คุณสมศรี", content: "ข้อมูลดีมากค่ะ ได้ความรู้เยอะ", userId: 2 }
+                ]
+            },
+            {
+                id: 2,
+                title: "อาหารเสริมที่ควรทาน",
+                content: "วิตามินและแร่ธาตุที่จำเป็นสำหรับร่างกาย ควรเลือกอย่างไรให้เหมาะสม...",
+                category: "nutrition",
+                author: "นักโภชนาการ สมหญิง",
+                date: "2025-08-27",
+                image: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'><rect fill='%23FF9800' width='400' height='200'/><text x='200' y='110' text-anchor='middle' fill='white' font-size='20'>🥗 โภชนาการ</text></svg>",
+                comments: []
+            }
+        ];
+        
+        let users = [
+            { id: 1, name: "Admin", email: "admin@test.com", role: "admin" },
+            { id: 2, name: "สมศรี ใจดี", email: "user@test.com", role: "member" },
+        ];
+        
+        let categories = [
+            { id: "health", name: "สุขภาพทั่วไป" },
+            { id: "medicine", name: "ข้อมูลยา" },
+            { id: "nutrition", name: "โภชนาการ" },
+            { id: "exercise", name: "ออกกำลังกาย" }
+        ];
+
+        // Navigation
+        function showSection(section) {
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            
+            if (section === 'blog') {
+                renderBlogPosts();
+            }
+        }
+
+        // Modal Management
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+        }
+
+        function showRegisterModal() {
+            document.getElementById('registerModal').style.display = 'block';
+        }
+
+        function showAddBlogModal() {
+            document.getElementById('addBlogModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Authentication
+        function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const user = users.find(u => u.email === email);
+            
+            if (user) {
+                currentUser = user;
+                updateUI();
+                closeModal('loginModal');
+                showStatus('เข้าสู่ระบบสำเร็จ!', 'success');
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+            } else {
+                showStatus('ไม่พบผู้ใช้งาน', 'info');
+            }
+        }
+
+        function register(event) {
+            event.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            
+            const newUser = {
+                id: users.length + 1,
+                name: name,
+                email: email,
+                role: 'member'
+            };
+            
+            users.push(newUser);
+            currentUser = newUser;
+            updateUI();
+            closeModal('registerModal');
+            showStatus('สมัครสมาชิกสำเร็จ!', 'success');
+            
+            // Clear form
+            document.getElementById('regName').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPassword').value = '';
+        }
+
+        function logout() {
+            currentUser = null;
+            updateUI();
+            showStatus('ออกจากระบบแล้ว', 'info');
+        }
+
+        // UI Updates
+        function updateUI() {
+            const authButtons = document.querySelector('.auth-buttons');
+            const userProfile = document.getElementById('userProfile');
+            const adminPanel = document.getElementById('adminPanel');
+            
+            if (currentUser) {
+                authButtons.style.display = 'none';
+                userProfile.style.display = 'block';
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userRole').textContent = currentUser.role === 'admin' ? 'ผู้ดูแลระบบ' : 'สมาชิก';
+                document.getElementById('userAvatar').textContent = currentUser.name.charAt(0);
+                
+                adminPanel.style.display = currentUser.role === 'admin' ? 'block' : 'none';
+            } else {
+                authButtons.style.display = 'flex';
+                userProfile.style.display = 'none';
+                adminPanel.style.display = 'none';
+            }
+            
+            renderBlogPosts();
+        }
+
+        // Blog Management
+        function renderBlogPosts() {
+            const blogGrid = document.getElementById('blogGrid');
+            blogGrid.innerHTML = '';
+            
+            blogPosts.forEach(post => {
+                const categoryName = categories.find(c => c.id === post.category)?.name || post.category;
+                
+                const blogElement = document.createElement('div');
+                blogElement.className = 'blog-post';
+                blogElement.innerHTML = `
+                    <img src="${post.image}" alt="${post.title}">
+                    <div class="blog-content">
+                        <div class="blog-meta">
+                            <span class="category">${categoryName}</span>
+                            <span>โดย ${post.author}</span>
+                            <span>${new Date(post.date).toLocaleDateString('th-TH')}</span>
+                        </div>
+                        <h3>${post.title}</h3>
+                        <p>${post.content.substring(0, 150)}...</p>
+                        
+                        ${currentUser && currentUser.role === 'admin' ? `
+                            <div style="margin: 1rem 0;">
+                                <button class="btn btn-
